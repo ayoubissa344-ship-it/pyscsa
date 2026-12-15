@@ -64,6 +64,7 @@ nav:
     - Quick Start: quickstart.md
   - User Guide:
     - Theory: theory.md
+    - Numerics & Validation: numerics.md
     - Examples: examples.md
     - Interactive Demo: interactive.md 
     - API Reference: api.md

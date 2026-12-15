@@ -1,15 +1,21 @@
-name: Tests
-
 on: [push, pull_request]
 
 jobs:
   test:
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.9", numpy: "numpy<2"}
+          - {python: "3.11", numpy: "numpy"}
+          - {python: "3.12", numpy: "numpy"}
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-python@v4
-      with:
-        python-version: '3.9'
-    - run: |
-        pip install -e ".[dev]"
-        python -m pytest tests/ -v
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: |
+          pip install -e ".[dev]" "${{ matrix.numpy }}"
+          python -m pytest tests/ -v --cov=pyscsa --cov-report=term-missing
+          python scripts/verify_math_correctness.py
