@@ -23,7 +23,7 @@ where:
 
 ### Signal Requirements
 
-Must satisfy Faddeev class:
+The theory assumes the Faddeev class below. In practice the library accepts any finite signal: a signal with negative samples is shifted by its minimum before the decomposition and the shift is added back to the reconstruction (metrics are always computed against your original signal).
 
 \[
 y \in \mathcal{B} = \{y \in L^1_1(\mathbb{R}), \, y(x) \geq 0, \, \frac{\partial^m y}{\partial x^m} \in L^1(\mathbb{R}), \, m = 1, 2\}
@@ -35,7 +35,18 @@ y \in \mathcal{B} = \{y \in L^1_1(\mathbb{R}), \, y(x) \geq 0, \, \frac{\partial
 y_h(x) = 4h \sum_{n=1}^{N_h} \kappa_{nh} \psi_{nh}^2(x)
 \]
 
-where \(\lambda_{nh} = -\kappa_{nh}^2\) are negative eigenvalues with \(\kappa_{1h} > \kappa_{2h} > \cdots\)
+where \(\lambda_{nh} = -\kappa_{nh}^2\) are negative eigenvalues with \(\kappa_{1h} > \kappa_{2h} > \cdots\).
+
+This is the case \(\gamma = 1/2\) of the general formula implemented by the library:
+
+\[
+y_{h,\gamma}(x) = \left( \frac{h}{L_\gamma^{cl}} \sum_{n=1}^{N_h} \kappa_{nh}^{2\gamma}\, \psi_{nh}^2(x) \right)^{\frac{2}{1+2\gamma}},
+\qquad
+L_\gamma^{cl} = \frac{1}{2\sqrt{\pi}} \frac{\Gamma(\gamma+1)}{\Gamma(\gamma+3/2)}
+\]
+
+(for \(\gamma = 1/2\): \(L^{cl} = 1/4\), exponent \(1\), recovering \(4h\sum\kappa\psi^2\)). The eigenfunctions are
+normalised so that \(\int \psi_{nh}^2\,dx = 1\) in physical units (sample spacing \(1/f_e\)).
 
 ## Semi-Classical Properties
 
@@ -77,24 +88,25 @@ Eigenvalues accumulate at regular signal values, providing adaptive frequency-li
 - Better noise suppression
 - Risk of over-smoothing
 
-**Typical**: \(h \in [0.5, 5.0]\)
+**Units**: SCSA is exactly equivariant under \(y \to ky,\; h \to \sqrt{k}\,h\), and \(h\) is expressed in units of the sample spacing, so there is no universal range of \(h\). Choose it relative to your amplitude and sampling (or use C-SCSA) and always check \(N_h\).
 
 ### Parameter γ
 
-In \(\gamma = 1/h^2\):
-
-- **Small γ** (< 1): Strong smoothing
-- **Large γ** (> 1): Detail preservation
+\(\gamma > 0\) is the exponent of the Riesz mean in the reconstruction formula (it is **not** \(1/h^2\)). \(\gamma = 1/2\) is the classical SCSA. The reconstruction converges to \(y\) as \(h \to 0\) for every \(\gamma > 0\) (verified numerically in `tests/test_math_correctness.py`), but the rate depends on \(\gamma\): in our experiments \(\gamma = 1/2\) converged fastest for smooth pulses. Statements about which \(\gamma\) is best for noise suppression are empirical and signal dependent.
 
 ### C-SCSA Automatic Selection
 
-Optimizes \(h\) via:
+\(h\) is chosen from the noisy signal alone. On the amplitude-normalised signal \(y_n = y/\mathrm{ptp}(y)\):
 
 \[
-J = \|y_\delta - y_h\|^2_2 + \mu \int |k(t)| dt
+\mathrm{cost}(h) = \frac{\|y_n - y_h\|_2^2}{n\,\hat\sigma^2} + w\,\frac{\mathcal{K}(y_h)}{\mathcal{K}(y_n)},
+\qquad
+\mathcal{K}(v) = \sum_t \frac{|v''_t|}{(1 + v_t'^2)^{3/2}},
+\qquad
+\hat\sigma = \frac{\mathrm{std}(\Delta y_n)}{\sqrt 2}
 \]
 
-where \(k(t) = \frac{|y''_h(t)|}{(1 + y'_h(t)^2)^{3/2}}\) is curvature.
+with weight `curvature_weight` \(=w\). Both terms are dimensionless. The cost must show an interior minimum: **plot `result.costs` against `result.h_values`** before trusting `optimal_h`. See the docstring of `SCSA1D.filter_with_c_scsa` for calibration advice.
 
 ## Eigenfunction Characteristics
 
@@ -108,7 +120,7 @@ where \(k(t) = \frac{|y''_h(t)|}{(1 + y'_h(t)^2)^{3/2}}\) is curvature.
 For images, separation of variables:
 
 \[
-\mathcal{L}_{2D} = -h^2 \left(\frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}\right) + V(x,y)
+\mathcal{L}_{2D} = -h^2 \left(\frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}\right) - y(x_1,x_2)
 \]
 
 Solved via:
@@ -143,16 +155,16 @@ For large images:
 
 1. \(O(N^3)\) computational cost
 2. Parameter sensitivity
-3. Requires \(y(x) \geq 0\)
+3. Negative samples are handled by a baseline shift (the theory assumes \(y \geq 0\))
 4. Boundary effects
 
 ## Practical Guidelines
 
-- **Smooth signals**: \(\gamma \in [0.5, 1.0]\), \(h \in [1.0, 3.0]\)
-- **Noisy signals**: \(\gamma \in [0.3, 0.5]\), \(h \in [2.0, 5.0]\)
-- **Detail preservation**: \(\gamma \in [1.0, 2.0]\), \(h \in [0.5, 2.0]\)
+The ranges previously listed here were not backed by any experiment and ignored the dependence on amplitude and sampling, so they were removed. Instead:
 
-Use `filter_with_c_scsa()` for automatic selection.
+1. Start with \(\gamma = 1/2\) and use `filter_with_c_scsa()`; inspect `costs` vs `h_values`.
+2. Verify your setup on a problem with a known answer (`examples/scripts/validate_against_analytic.py`).
+3. See [Numerical Methods & Validation](numerics.md) for the discretisation, sampling-frequency convention and tested guarantees.
 
 ## References
 

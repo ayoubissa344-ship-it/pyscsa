@@ -1,0 +1,13 @@
+M  .github/workflows/tests.yml
+A  examples/scripts/validate_against_analytic.py
+M  mkdocs.yml
+A  mkdocs/numerics.md
+M  mkdocs/tests.md
+M  mkdocs/theory.md
+M  pyproject.toml
+A  tests/_reference.py
+A  tests/conftest.py
+A  tests/test_math_correctness.py
+A  tests/test_performance_guards.py
+A  tests/test_reference_equivalence.py
+A  tests/test_regression.py

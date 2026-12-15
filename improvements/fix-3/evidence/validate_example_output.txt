@@ -1,0 +1,15 @@
+Poschl-Teller bound states (A=2.0, h=0.50)
+  n=0: numerical -1.406930   exact -1.406930   rel. error 7.6e-14
+  n=1: numerical -0.470789   exact -0.470789   rel. error 2.7e-13
+  n=2: numerical -0.034648   exact -0.034648   rel. error 3.8e-06
+
+Semi-classical limit (Weyl law: h*N_h / [(1/pi) int sqrt(y)] -> 1)
+  h= 0.40  relative L2 error 4.00e-03   Weyl ratio 1.131
+  h= 0.20  relative L2 error 3.80e-03   Weyl ratio 0.990
+  h= 0.10  relative L2 error 8.88e-04   Weyl ratio 0.990
+  h= 0.05  relative L2 error 1.63e-04   Weyl ratio 0.990
+
+C-SCSA: selected h = 2.5061, estimated sigma = 0.0558 (true 0.05)
+  RMSE noisy -> filtered: 0.0506 -> 0.0207
+
+figure written to /tmp/val.png
