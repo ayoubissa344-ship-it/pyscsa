@@ -1,0 +1,1 @@
+RESULT {'passed': 246, 'failed': 0, 'skipped': 24, 'xfailed': 0, 'xpassed': 0} in 10.9s
