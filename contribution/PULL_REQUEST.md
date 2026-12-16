@@ -71,4 +71,6 @@ Install the project's development dependencies, then run:
 python -m pytest tests/ -v --cov=pyscsa --cov-report=term-missing
 python scripts/verify_math_correctness.py
 python benchmarks/bench_performance.py
+```
+
 Benchmark results should be interpreted in the context of the execution environment.
